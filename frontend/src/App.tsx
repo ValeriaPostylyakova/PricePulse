@@ -22,6 +22,8 @@ import { ItemStatus } from './shared/ui/ItemStatus'
 import { Switch } from './shared/ui/Switch'
 import { Modal } from './shared/ui/Modal'
 import { TrackProductModal } from './shared/components/TrackProductModal'
+import { TelegramSettings } from './shared/components/TelegamSettings'
+import { EntryScreen } from './shared/components/EntryScreen'
 
 const panel =
 	'rounded-[17px] border border-line bg-panel shadow-[0_2px_9px_#0004]'
@@ -31,14 +33,89 @@ const iconButton =
 const primary =
 	'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-[#b997ff] bg-[linear-gradient(180deg,#a975ff,#8650e7)] px-3.5 text-sm font-bold text-[#160b27] shadow-[inset_0_1px_0_#f1e1ff70,0_2px_12px_#8548ed40] transition-colors hover:border-[#e0c7ff] hover:brightness-110'
 
+const viewPaths: Record<View, string> = {
+	Dashboard: '/dashboard',
+	'Price Alerts': '/alerts',
+	'AI Insights': '/insights',
+	Collections: '/collections',
+	Settings: '/settings',
+}
+type DemoSession = { email: string; samples: boolean }
+
+function readView(path: string): View | 'Login' {
+	return (
+		(Object.keys(viewPaths) as View[]).find(view => viewPaths[view] === path) ??
+		'Login'
+	)
+}
+
 export default function App() {
-	const [items, setItems] = useState(initial)
-	const [view, setView] = useState<View>('Dashboard')
+	const [session, setSession] = useState<DemoSession | null>(null)
+	const [route, setRoute] = useState(() => readView(window.location.pathname))
+	function navigate(next: View | 'Login', replace = false) {
+		const path = next === 'Login' ? '/login' : viewPaths[next]
+		if (window.location.pathname !== path)
+			window.history[replace ? 'replaceState' : 'pushState'](null, '', path)
+		setRoute(next)
+	}
+	useEffect(() => {
+		const sync = () => {
+			const next = readView(window.location.pathname)
+			if (!session || next === 'Login')
+				navigate(session ? 'Dashboard' : 'Login', true)
+			else setRoute(next)
+		}
+		sync()
+		window.addEventListener('popstate', sync)
+		return () => window.removeEventListener('popstate', sync)
+	}, [session])
+	if (!session)
+		return (
+			<EntryScreen
+				onEnter={next => {
+					setSession(next)
+					navigate('Dashboard')
+				}}
+			/>
+		)
+	return (
+		<Workspace
+			session={session}
+			view={route === 'Login' ? 'Dashboard' : route}
+			onNavigate={navigate}
+			onExit={() => {
+				setSession(null)
+				navigate('Login', true)
+			}}
+		/>
+	)
+}
+
+function Workspace({
+	session,
+	view,
+	onNavigate,
+	onExit,
+}: {
+	session: DemoSession
+	view: View
+	onNavigate: (view: View) => void
+	onExit: () => void
+}) {
+	const [items, setItems] = useState<Item[]>(() =>
+		session.samples ? initial : [],
+	)
 	const [filter, setFilter] = useState<Filter>('All Items')
 	const [range, setRange] = useState<Range>('1M')
 	const [selection, setSelection] = useState(1)
 	const [url, setUrl] = useState('')
-	const [trackOpen, setTrackOpen] = useState(true)
+	const [trackOpen, setTrackOpen] = useState(false)
+	const [telegram, setTelegram] = useState<'off' | 'pending' | 'connected'>(
+		'off',
+	)
+	const [telegramExpiry, setTelegramExpiry] = useState(0)
+	const [botOpen, setBotOpen] = useState(false)
+	const [botComplete, setBotComplete] = useState(false)
 	const [auto, setAuto] = useState(true)
 	const [utilities, setUtilities] = useState<'search' | 'notifications' | null>(
 		null,
@@ -111,11 +188,11 @@ export default function App() {
 		'AI Insights':
 			'Review the price history and deal verdict for your tracked products.',
 		Collections: 'Browse your tracked products by retailer.',
-		Settings: 'Manage your preferences for this demo workspace.',
+		Settings: 'Управляйте профилем и каналами уведомлений.',
 	}
 
 	function navigate(next: View) {
-		setView(next)
+		onNavigate(next)
 		setStore('')
 		setFilter('All Items')
 		setPage(0)
@@ -242,11 +319,11 @@ export default function App() {
 						className='mt-3 flex min-h-12 w-full items-center gap-2.5 rounded-[9px] px-1 text-left hover:bg-[#1b191e]'
 					>
 						<span className='grid size-9 shrink-0 place-items-center rounded-full border border-[#a67bda70] bg-[linear-gradient(145deg,#8e61bc,#533774)] text-sm font-bold text-white'>
-							AM
+							{session.email.slice(0, 2).toUpperCase()}
 						</span>
 						<span className='min-w-0'>
 							<span className='block truncate text-sm font-semibold'>
-								Alex Morgan
+								{session.email}
 							</span>
 							<span className='block text-xs text-muted'>
 								Personal workspace
@@ -302,19 +379,7 @@ export default function App() {
 									className='min-h-10 w-full min-w-0 rounded-md text-sm text-white placeholder:text-muted'
 								/>
 							</div>
-							<button
-								type='button'
-								role='switch'
-								aria-checked={auto}
-								onClick={() => setAuto(!auto)}
-								className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[9px] border px-2.5 text-sm font-semibold ${auto ? 'border-[#4b3763] bg-[#251b32] text-[#e0c7ff]' : 'border-line bg-[#19191b] text-muted'}`}
-							>
-								<Icon name='sparkle' size={14} />
-								AI Auto-Detect
-								<span
-									className={`size-1.5 rounded-full ${auto ? 'bg-[#b98cff]' : 'bg-[#7f7988]'}`}
-								/>
-							</button>
+			
 							<button
 								ref={trackButton}
 								className={`${primary} ml-auto`}
@@ -395,7 +460,7 @@ export default function App() {
 													setQuery(e.target.value)
 													setPage(0)
 													if (view === 'Settings' || view === 'AI Insights')
-														setView('Dashboard')
+														onNavigate('Dashboard')
 												}}
 												className='min-h-11 w-full rounded-lg border border-line bg-[#0c0c0d] px-3 text-sm placeholder:text-muted'
 											/>
@@ -450,7 +515,7 @@ export default function App() {
 					<div className='mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2'>
 						<div>
 							<h1 className='text-[30px] leading-[1.15] font-semibold tracking-[-0.048em] sm:text-[34px]'>
-								{view}
+								{view === 'Settings' ? 'Настройки' : view}
 							</h1>
 							<p className='mt-1.5 text-sm text-muted'>{summary[view]}</p>
 						</div>
@@ -573,7 +638,41 @@ export default function App() {
 						</div>
 					)}
 
-					{(view === 'Dashboard' ||
+					{view === 'Dashboard' && !items.length && (
+						<section
+							lang='ru'
+							className={`${panel} flex min-h-[340px] flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_0%,#291c3c_0%,#131314_65%)] px-5 py-10 text-center`}
+						>
+							<span className='mb-5 grid size-16 place-items-center rounded-[17px] border border-[#61457f] bg-[#2c203b] text-violet-soft shadow-[0_0_28px_#9463e12e]'>
+								<Icon name='box' size={30} />
+							</span>
+							<h2 className='text-[26px] leading-tight font-semibold tracking-tight'>
+								Добавьте первый товар
+							</h2>
+							<p className='mt-2 max-w-[44ch] text-sm leading-relaxed text-muted'>
+								Вставьте ссылку на товар и задайте целевую цену. Здесь появится
+								ваш список отслеживания.
+							</p>
+							<button
+								type='button'
+								onClick={() => setTrackOpen(true)}
+								aria-haspopup='dialog'
+								className={`${primary} mt-5`}
+							>
+								<Icon name='plus' size={17} />
+								Добавить товар
+							</button>
+							<button
+								type='button'
+								onClick={() => navigate('Settings')}
+								className='mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white'
+							>
+								Настроить уведомления
+							</button>
+						</section>
+					)}
+
+					{((view === 'Dashboard' && items.length > 0) ||
 						view === 'Price Alerts' ||
 						view === 'Collections') && (
 						<section
@@ -775,27 +874,36 @@ export default function App() {
 					)}
 
 					{view === 'Settings' && (
-						<section className={`${panel} max-w-xl p-5`}>
-							<h2 className='text-lg font-semibold'>Tracker preferences</h2>
-							<div className='mt-3 flex items-center justify-between gap-4 rounded-lg border border-line bg-[#171519] px-3 py-2'>
-								<div>
-									<p className='text-sm font-semibold'>AI Auto-Detect</p>
-									<p className='text-sm text-muted'>
-										Suggest a tracker name from the URL.
+						<div lang='ru' className='grid max-w-4xl gap-4'>
+							<section
+								className={`${panel} flex flex-wrap items-center justify-between gap-3 p-5`}
+							>
+								<div className='min-w-0'>
+									<h2 className='text-lg font-semibold'>Профиль</h2>
+									<p className='mt-1 break-all text-sm text-muted'>
+										{session.email}
 									</p>
 								</div>
-								<Switch
-									on={auto}
-									label='AI Auto-Detect'
-									toggle={() => setAuto(!auto)}
-								/>
-							</div>
-							<p className='mt-4 text-sm leading-relaxed text-muted'>
-								This demo uses sample prices and simulated store checks. Your
-								changes last until you reload the page. It doesn’t send
-								notifications or fetch prices from retailers.
-							</p>
-						</section>
+								<button type='button' onClick={onExit} className='inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#38343e] bg-[#1e1c21] px-3.5 text-sm font-semibold hover:bg-[#28232e]'>
+									Выйти из демо
+								</button>
+							</section>
+							<TelegramSettings
+								status={telegram}
+								expires={telegramExpiry}
+								onConnect={() => {
+									setTelegram('pending')
+									setTelegramExpiry(Date.now() + 600_000)
+									setBotComplete(false)
+									setBotOpen(true)
+								}}
+								onOpen={() => setBotOpen(true)}
+								onReset={() => {
+									setTelegram('off')
+									setBotComplete(false)
+								}}
+							/>
+						</div>
 					)}
 				</main>
 			</div>
@@ -815,6 +923,61 @@ export default function App() {
 					onClose={closeTrack}
 					onSave={addItem}
 				/>
+			)}
+			{botOpen && (
+				<Modal
+					wide
+					title='Telegram · демо-чат'
+					onClose={() => setBotOpen(false)}
+				>
+					<div lang='ru' className='grid gap-4 px-4 py-5 sm:px-6'>
+						<div className='flex items-center gap-3'>
+							<span className='grid size-11 shrink-0 place-items-center rounded-full border border-[#5e437c] bg-[#2c203b] text-violet-soft'>
+								<Icon name='send' size={20} />
+							</span>
+							<div>
+								<p className='font-semibold'>PricePulse Bot</p>
+								<p className='text-sm text-muted'>Имитация чата Telegram</p>
+							</div>
+						</div>
+						<p
+							role={botComplete ? 'status' : undefined}
+							className='rounded-[11px] border border-[#4b3763] bg-[#21182e] p-3 text-sm leading-relaxed'
+						>
+							{botComplete
+								? 'Готово! Telegram подключен. Статус в настройках уже обновился.'
+								: telegram === 'off'
+									? 'Срок действия ссылки истёк. Вернитесь в настройки и создайте новую.'
+									: 'Нажмите /start, чтобы подтвердить привязку этого чата к вашему профилю PricePulse.'}
+						</p>
+						<div className='flex flex-wrap justify-end gap-2'>
+							<button
+								type='button'
+								className='inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#38343e] bg-[#1e1c21] px-3.5 text-sm font-semibold hover:bg-[#28232e]'
+								onClick={() => setBotOpen(false)}
+							>
+								{botComplete ? 'Вернуться в настройки' : 'Закрыть'}
+							</button>
+							{!botComplete && telegram === 'pending' && (
+								<button
+									type='button'
+									className={primary}
+									onClick={() => {
+										if (Date.now() >= telegramExpiry) {
+											setTelegram('off')
+											return
+										}
+										setTelegram('connected')
+										setBotComplete(true)
+									}}
+								>
+									<Icon name='send' size={16} />
+									/start
+								</button>
+							)}
+						</div>
+					</div>
+				</Modal>
 			)}
 			{modal && (
 				<Modal
