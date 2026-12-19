@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
-from app.core.redis_client import redis_async_client
+from app.infrastructure.redis import redis_async_client
 from fastapi import (
     APIRouter,
     FastAPI,

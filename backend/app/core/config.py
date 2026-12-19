@@ -1,24 +1,26 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+
+
 class Settings(BaseSettings):
     DEBUG: bool
     SECRET_KEY: str
     BACKEND_CORS_ORIGINS: list[str]
-
     JWT_SECRET_KEY: str
 
-    DB_USER: str
-    DB_PASSWORD: str
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: str
     DB_HOST: str
     DB_PORT: int
-    DB_NAME: str
+    POSTGRES_DB: str
 
     REDIS_HOST: str
     REDIS_PORT: int
-    REDIS_DB: int
+    REDIS_DB: int = Field(default=0)
     REDIS_PASSWORD: str
 
     S3_KEY_ID: str
@@ -31,15 +33,13 @@ class Settings(BaseSettings):
 
     RABBITMQ_HOST: str
     RABBITMQ_PORT: int
-    RABBITMQ_USER: str
-    RABBITMQ_PASSWORD: str
-
-    EXCHANGE_NAME: str
-    QUEUE_NAME: str
+    RABBITMQ_DEFAULT_USER: str
+    RABBITMQ_DEFAULT_PASS: str
+    RABBITMQ_DEFAULT_VHOST: str = "/"
 
     @property
     def DATABASE_URL(self) -> str:
-        return f"postgresql+asyncpg://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        return f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.POSTGRES_DB}"
 
     @property
     def REDIS_URL(self) -> str:
@@ -47,7 +47,8 @@ class Settings(BaseSettings):
 
     @property
     def CELERY_BROKER_URL(self) -> str:
-        return f"amqp://{self.RABBITMQ_USER}:{self.RABBITMQ_PASSWORD}@{self.RABBITMQ_HOST}:{self.RABBITMQ_PORT}//"
+        vhost = self.RABBITMQ_DEFAULT_VHOST.lstrip("/")
+        return f"amqp://{self.RABBITMQ_DEFAULT_USER}:{self.RABBITMQ_DEFAULT_PASS}@{self.RABBITMQ_HOST}:{self.RABBITMQ_PORT}/{vhost}"
 
     @property
     def CELERY_RESULT_BACKEND(self) -> str:
@@ -55,7 +56,8 @@ class Settings(BaseSettings):
 
     @property
     def RABBITMQ_URL(self) -> str:
-        return f"amqp://{self.RABBITMQ_USER}:{self.RABBITMQ_PASSWORD}@{self.RABBITMQ_HOST}:{self.RABBITMQ_PORT}//"
+        vhost = self.RABBITMQ_DEFAULT_VHOST.lstrip("/")
+        return f"amqp://{self.RABBITMQ_DEFAULT_USER}:{self.RABBITMQ_DEFAULT_PASS}@{self.RABBITMQ_HOST}:{self.RABBITMQ_PORT}/{vhost}"
 
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env", env_file_encoding="utf-8", extra="ignore"

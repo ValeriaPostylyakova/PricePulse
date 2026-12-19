@@ -1,8 +1,7 @@
 import redis
 import redis.asyncio as aioredis
-from redis.asyncio import Redis as AsyncRedis
-
 from app.core.config import settings
+from redis.asyncio import Redis as AsyncRedis
 
 redis_async_client = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
 
