@@ -1,0 +1,63 @@
+# === Общее (ОС, IDE, переменные окружения) ===
+.DS_Store
+Thumbs.db
+
+# IDE и редакторы (игнорирует .vscode и в корне, и внутри backend/ или frontend/)
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Переменные окружения и секреты
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Логи и временные файлы
+*.log
+logs/
+tmp/
+temp/
+
+# === Frontend (React + Vite) ===
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+frontend/*.local
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/.eslintcache
+frontend/*.tsbuildinfo
+
+# === Backend (Python + FastAPI) ===
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Виртуальные окружения (venv, uv, poetry)
+backend/.venv/
+backend/venv/
+backend/env/
+.venv/
+venv/
+
+# Кэш линтеров, тестов и типизации (Ruff, pytest, mypy)
+backend/.ruff_cache/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.coverage
+backend/htmlcov/
+.ruff_cache/
+.pytest_cache/
+
+# Локальные БД и медиа (если используются при разработке)
+backend/*.sqlite3
+backend/*.db

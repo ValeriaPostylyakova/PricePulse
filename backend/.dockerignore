@@ -1,0 +1,29 @@
+# Окружение и кэш Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Кэши линтеров и тестов
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+tests/
+
+# Переменные окружения и секреты
+.env
+.env.*
+!.env.example
+
+# Git, IDE и Docker
+.git/
+.gitignore
+.vscode/
+.idea/
+Dockerfile*
+.dockerignore
+*.log

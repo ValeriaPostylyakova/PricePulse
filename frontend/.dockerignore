@@ -1,0 +1,23 @@
+# Зависимости и результаты сборки
+node_modules/
+dist/
+build/
+.vite/
+
+# Логи пакетных менеджеров
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Переменные окружения
+.env
+.env.*
+!.env.example
+
+# Git, IDE и Docker
+.git/
+.gitignore
+.vscode/
+.idea/
+Dockerfile*
+.dockerignore
