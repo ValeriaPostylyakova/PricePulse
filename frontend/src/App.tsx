@@ -277,9 +277,9 @@ function Workspace({
                             <span
                                 className={`size-2 shrink-0 rounded-full bg-lime shadow-[0_0_9px_#aee96c66] ${syncing.length ? 'animate-pulse' : ''}`}
                             />
-                            Обработчики очереди: <span className="-ml-1 text-lime">Активны</span>
+                            Обработчики: <span className="-ml-1 text-lime">Активны</span>
                         </div>
-                        <p className="mt-1 pl-4 text-xs text-muted">
+                        <p className="mt-1 pl-4 text-[11px] text-muted">
                             {syncing.length
                                 ? `Синхронизация: ${syncing.length} в демонстрационной очереди`
                                 : 'Статус демонстрационного обработчика'}
