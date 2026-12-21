@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+from app.api.v1.endpoints.auth import router as auth_router
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
 from app.infrastructure.redis import redis_async_client
@@ -40,6 +41,7 @@ app = FastAPI(
 api_v1_router = APIRouter(prefix="/api/v1")
 
 app.include_router(api_v1_router)
+api_v1_router.include_router(auth_router, prefix="/auth", tags=["auth"])
 
 
 @app.get(

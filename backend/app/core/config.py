@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -10,7 +11,16 @@ class Settings(BaseSettings):
     DEBUG: bool
     SECRET_KEY: str
     BACKEND_CORS_ORIGINS: list[str]
+
     JWT_SECRET_KEY: str
+    JWT_ISSUER: str = Field(default="my-api")
+    JWT_AUDIENCE: str = Field(default="my-frontend")
+
+    COOKIE_SECURE: bool = Field(default=False)
+    COOKIE_SAMESITE: Literal["lax"] = Field(default="lax")
+
+    ACCESS_TOKEN_MINUTES: int = 10
+    REFRESH_TOKEN_DAYS: int = 7
 
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
