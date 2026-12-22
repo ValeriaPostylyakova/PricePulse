@@ -8,7 +8,7 @@ import {
 
 export function useRegisterForm(
     defaultValues: RegisterFormInput,
-    onSubmitValues: (values: RegisterFormOutput) => Promise<void>,
+    onSubmitValues: (values: RegisterFormOutput) => void,
 ) {
     const form = useForm<RegisterFormInput, unknown, RegisterFormOutput>({
         resolver: zodResolver(registerSchema),

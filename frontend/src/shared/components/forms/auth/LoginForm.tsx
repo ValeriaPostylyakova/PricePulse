@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { extractErrorMessage } from '../../../../api/error';
+import { useLogin } from '../../../../hooks/queries/auth.queries';
 import { Icon } from '../../../ui/icon';
 import type { EntryScreenLeftProps } from '../../EntryScreen/EntryScreenLeft';
 import type { LoginFormInput, LoginFormOutput } from '../../schemas/auth.schemas';
@@ -9,17 +11,24 @@ interface LoginFormProps {
 }
 
 const initialValuesLogin: LoginFormInput = {
-    email: '',
+    username: '',
     password: '',
 };
 
 export function LoginForm({ onEnter }: LoginFormProps) {
     const [showPassword, setShowPassword] = useState(false);
 
-    const handleLogin = async (values: LoginFormOutput) => {
-        console.log('login', values);
+    const { mutate: loginMutate } = useLogin();
 
-        // onEnter({ email: values.email, samples: false });
+    const handleLogin = async (values: LoginFormOutput) => {
+        loginMutate(values, {
+            onSuccess: () => {
+                onEnter?.({ email: values.username, samples: false });
+            },
+            onError: (error) => {
+                form.setError('root', { message: extractErrorMessage(error) });
+            },
+        });
     };
 
     const { form, handleSubmit } = useLoginForm(initialValuesLogin, handleLogin);
@@ -37,12 +46,14 @@ export function LoginForm({ onEnter }: LoginFormProps) {
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
-                    aria-invalid={Boolean(errors.email)}
+                    aria-invalid={Boolean(errors.username)}
                     className="min-h-11 w-full rounded-[9px] border border-[#38343e] bg-[#0e0e10] px-3 font-normal placeholder:text-muted"
-                    {...register('email')}
+                    {...register('username')}
                 />
-                {errors.email && (
-                    <span className="text-xs font-normal text-red-400">{errors.email.message}</span>
+                {errors.username && (
+                    <span className="text-xs font-normal text-red-400">
+                        {errors.username.message}
+                    </span>
                 )}
             </div>
 

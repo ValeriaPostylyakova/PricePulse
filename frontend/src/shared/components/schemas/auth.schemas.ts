@@ -13,7 +13,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-    email: z.string().email('Введите корректный email'),
+    username: z.string().email('Введите корректный email'),
     password: z.string().min(1, 'Введите пароль'),
 });
 

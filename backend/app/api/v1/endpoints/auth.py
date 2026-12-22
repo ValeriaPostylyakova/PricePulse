@@ -9,9 +9,8 @@ from app.api.openapi_docs import (
 )
 from app.core.exceptions import ApplicationError
 from app.core.security import delete_refresh_token, set_refresh_cookie
-from app.dependencies.auth_dep import get_auth_service
+from app.dependencies.auth_dep import CurrentUser, get_auth_service
 from app.schemas.auth_chemas import (
-    BaseUser,
     RegisterRequest,
     TokenResponse,
     UserResponse,
@@ -25,7 +24,7 @@ router = APIRouter()
 
 @router.post(
     "/register",
-    response_model=UserResponse,
+    response_model=TokenResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Регистрация нового пользователя",
     description=(
@@ -59,17 +58,16 @@ async def register(
         form_data
     )
     set_refresh_cookie(response, refresh_token)
-    return UserResponse(
+    return TokenResponse(
         access_token=access_token,
         token_type="bearer",
-        user=BaseUser(id=created_user.id, email=created_user.email),
     )
 
 
 @router.post(
     "/login",
     status_code=status.HTTP_200_OK,
-    response_model=UserResponse,
+    response_model=TokenResponse,
     summary="Вход по email и паролю",
     description=(
         "Аутентифицирует пользователя и создаёт новую сессию.\n\n"
@@ -82,15 +80,11 @@ async def register(
             headers=SET_REFRESH_COOKIE_HEADER,
         ),
         401: detail_error(
-            "Неверные учётные данные или пользователь заблокирован.",
+            "Неверные учётные данные",
             {
                 "bad_credentials": (
                     "Неверный email или пароль",
                     "Неверный email или пароль",
-                ),
-                "user_blocked": (
-                    "Пользователь заблокирован",
-                    "Пользователь заблокирован",
                 ),
             },
             headers=WWW_AUTHENTICATE_HEADER,
@@ -104,10 +98,9 @@ async def login_for_access_token(
 ):
     user, access_token, refresh_token = await auth_service.authenticate_user(form_data)
     set_refresh_cookie(response, refresh_token)
-    return UserResponse(
+    return TokenResponse(
         access_token=access_token,
         token_type="bearer",
-        user=BaseUser(id=user.id, email=user.email),
     )
 
 
@@ -176,3 +169,18 @@ async def logout(
     if refresh_token:
         await auth_service.logout(refresh_token)
     delete_refresh_token(response)
+
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    summary="Получение информации о текущем пользователе",
+    responses={
+        200: ok_examples(
+            "Информация о текущем пользователе получена.",
+            {"ok": ("Информация о текущем пользователе", EXAMPLE_USER_RESPONSE)},
+        ),
+    },
+)
+async def get_me(current_user: CurrentUser):
+    return current_user

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { extractErrorMessage } from '../../../../api/error';
+import { useRegister } from '../../../../hooks/queries/auth.queries';
 import { Icon } from '../../../ui/icon';
 import type { EntryScreenLeftProps } from '../../EntryScreen/EntryScreenLeft';
 import type { RegisterFormInput, RegisterFormOutput } from '../../schemas/auth.schemas';
@@ -15,10 +17,17 @@ const initialValuesRegister: RegisterFormInput = {
 
 export function RegisterForm({ onEnter }: RegisterFormProps) {
     const [showPassword, setShowPassword] = useState(false);
+    const { mutate: registerMutate } = useRegister();
 
-    const handleRegister = async (values: RegisterFormOutput) => {
-        console.log('register', values);
-        // onEnter({ email: values.email, samples: false });
+    const handleRegister = (values: RegisterFormOutput) => {
+        registerMutate(values, {
+            onSuccess: () => {
+                onEnter?.({ email: values.email, samples: false });
+            },
+            onError: (error) => {
+                form.setError('root', { message: extractErrorMessage(error) });
+            },
+        });
     };
 
     const { form, handleSubmit } = useRegisterForm(initialValuesRegister, handleRegister);

@@ -157,7 +157,6 @@ EXAMPLE_DOWNLOAD_URL = "http://localhost:9000/games/snake/example.gif"
 EXAMPLE_USER_RESPONSE = {
     "access_token": EXAMPLE_ACCESS_TOKEN,
     "token_type": "bearer",
-    "user": {"id": EXAMPLE_USER_ID, "email": "player@example.com"},
 }
 
 GAME_INFO_EXAMPLES: dict[str, tuple[str, Any]] = {

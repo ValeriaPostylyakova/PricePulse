@@ -20,5 +20,9 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
-class UserResponse(TokenResponse):
-    user: BaseUser
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    email: str
+    telegram_chat_id: int | None = None
