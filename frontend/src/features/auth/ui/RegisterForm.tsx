@@ -1,14 +1,16 @@
 import { useState } from 'react';
 
-import { Icon } from '../../../shared/ui/icon';
+import { Icon } from '../../../shared/ui';
 
+import type { LoginPageProps } from '../../../pages/login/LoginPage';
 import { extractErrorMessage } from '../../../shared/api/error';
 import { useRegister } from '../api/authQuery';
 import type { RegisterFormInput, RegisterFormOutput } from '../model/authSchemas';
+import type { DemoSession } from '../model/authStore';
 import { useRegisterForm } from '../model/use-register-form';
 
-interface RegisterFormProps {
-    // onEnter: EntryScreenLeftProps['onEnter'];
+interface RegisterFormProps extends LoginPageProps {
+    onEnter: (session: DemoSession) => void;
 }
 
 const initialValuesRegister: RegisterFormInput = {
@@ -16,13 +18,9 @@ const initialValuesRegister: RegisterFormInput = {
     password: '',
 };
 
-export function RegisterForm({}: RegisterFormProps) {
+export function RegisterForm({ onEnter }: RegisterFormProps) {
     const [showPassword, setShowPassword] = useState(false);
     const { mutate: registerMutate } = useRegister();
-
-    const onEnter = (values: { email: string; samples: boolean }) => {
-        // onEnter?.(values);
-    };
 
     const handleRegister = (values: RegisterFormOutput) => {
         registerMutate(values, {

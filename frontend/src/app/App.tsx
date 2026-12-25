@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { AInsightsPage, DashboardPage, EntryScreen, ProductListPage, SettingsPage } from '../pages';
+import { Navigate, useLocation, useNavigate } from 'react-router';
+import { useAuthStore } from '../features/auth';
+import { AInsightsPage, DashboardPage, ProductListPage, SettingsPage } from '../pages';
 import {
     initial,
     type Filter,
@@ -9,9 +11,13 @@ import {
     type View,
 } from '../shared/constants';
 import { drop, reached } from '../shared/lib/hasPriceDrop';
+import { useUIStore } from '../shared/model/ui-store';
 import { Calendar } from '../shared/ui';
 import { Icon } from '../shared/ui/icon';
-import { BotDemoModal, ItemModal, TrackProductModal } from '../widgets';
+import { TrackProductModal } from '../widgets';
+import BotDemoModal from '../widgets/BotDemoModal';
+import ItemModal from '../widgets/ItemModal';
+import { ROUTES } from './router/routes';
 
 const viewPaths: Record<View, string> = {
     Dashboard: '/dashboard',
@@ -20,48 +26,32 @@ const viewPaths: Record<View, string> = {
     Collections: '/collections',
     Settings: '/settings',
 };
-type DemoSession = { email: string; samples: boolean };
+export type DemoSession = { email: string; samples: boolean };
 
-function readView(path: string): View | 'Login' {
-    return (Object.keys(viewPaths) as View[]).find((view) => viewPaths[view] === path) ?? 'Login';
+function getView(pathname: string): View | null {
+    return (Object.keys(viewPaths) as View[]).find((view) => viewPaths[view] === pathname) ?? null;
 }
 
 export default function App() {
-    const [session, setSession] = useState<DemoSession | null>(null);
-    const [route, setRoute] = useState(() => readView(window.location.pathname));
-    function navigate(next: View | 'Login', replace = false) {
-        const path = next === 'Login' ? '/login' : viewPaths[next];
-        if (window.location.pathname !== path)
-            window.history[replace ? 'replaceState' : 'pushState'](null, '', path);
-        setRoute(next);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const view = getView(location.pathname);
+
+    const session = useAuthStore((s) => s.session);
+    const setSession = useAuthStore((s) => s.setSession);
+
+    if (!view) {
+        return <Navigate to={ROUTES.DASHBOARD} replace />;
     }
-    useEffect(() => {
-        const sync = () => {
-            const next = readView(window.location.pathname);
-            if (!session || next === 'Login') navigate(session ? 'Dashboard' : 'Login', true);
-            else setRoute(next);
-        };
-        sync();
-        window.addEventListener('popstate', sync);
-        return () => window.removeEventListener('popstate', sync);
-    }, [session]);
-    if (!session)
-        return (
-            <EntryScreen
-                onEnter={(next) => {
-                    setSession(next);
-                    navigate('Dashboard');
-                }}
-            />
-        );
+
     return (
         <Workspace
             session={session}
-            view={route === 'Login' ? 'Dashboard' : route}
-            onNavigate={navigate}
+            view={view}
+            onNavigate={(next) => navigate(viewPaths[next])}
             onExit={() => {
                 setSession(null);
-                navigate('Login', true);
+                navigate(ROUTES.LOGIN, { replace: true });
             }}
         />
     );
@@ -73,12 +63,14 @@ function Workspace({
     onNavigate,
     onExit,
 }: {
-    session: DemoSession;
+    session: DemoSession | null;
     view: View;
     onNavigate: (view: View) => void;
     onExit: () => void;
 }) {
-    const [items, setItems] = useState<Item[]>(() => (session.samples ? initial : []));
+    const setMobileNav = useUIStore((state) => state.setMobileNav);
+
+    const [items, setItems] = useState<Item[]>(() => (session?.samples ? initial : []));
     const [filter, setFilter] = useState<Filter>('All Items');
     const [range, setRange] = useState<Range>('1M');
     const [selection, setSelection] = useState(1);
@@ -99,7 +91,6 @@ function Workspace({
         kind: 'edit' | 'delete';
         item: Item;
     } | null>(null);
-    const [mobileNav, setMobileNav] = useState(false);
     const [notice, setNotice] = useState('');
     const trackButton = useRef<HTMLButtonElement>(null);
     const searchInput = useRef<HTMLInputElement>(null);
@@ -214,84 +205,82 @@ function Workspace({
     }
 
     return (
-        <div className="min-h-screen bg-[#090909] text-[#f6f3fa] lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
-            <div className="min-w-0">
-                <main className="mx-auto max-w-[1580px] px-4 pt-6 pb-8 lg:px-7">
-                    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-                        <div>
-                            <h1 className="text-[30px] leading-[1.15] font-semibold tracking-[-0.048em] sm:text-[34px]">
-                                {view === 'Settings' ? 'Настройки' : view}
-                            </h1>
-                            <p className="mt-1.5 text-sm text-muted">{summary[view]}</p>
-                        </div>
-                        <Calendar />
+        <>
+            <main className="mx-auto max-w-[1580px] px-4 pt-6 pb-8 lg:px-7">
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+                    <div>
+                        <h1 className="text-[30px] leading-[1.15] font-semibold tracking-[-0.048em] sm:text-[34px]">
+                            {view === 'Settings' ? 'Настройки' : view}
+                        </h1>
+                        <p className="mt-1.5 text-sm text-muted">{summary[view]}</p>
                     </div>
+                    <Calendar />
+                </div>
 
-                    {view === 'Dashboard' && (
-                        <DashboardPage
-                            items={items}
-                            drops={drops}
-                            saving={saving}
-                            average={average}
-                            focusItem={focusItem}
-                            range={range}
-                            setRange={setRange}
-                            onToggleAlert={toggleAlert}
-                            onAddProduct={() => setTrackOpen(true)}
-                            onNavigateSettings={() => navigate('Settings')}
-                        />
-                    )}
-                    {view === 'AI Insights' && (
-                        <AInsightsPage
-                            items={items}
-                            focusItem={focusItem}
-                            range={range}
-                            setRange={setRange}
-                            onSelect={setSelection}
-                            onToggleAlert={toggleAlert}
-                        />
-                    )}
-                    {((view === 'Dashboard' && items.length > 0) ||
-                        view === 'Price Alerts' ||
-                        view === 'Collections') && (
-                        <ProductListPage
-                            view={view}
-                            items={items}
-                            store={store}
-                            setStore={setStore}
-                            setPage={setPage}
-                            filter={filter}
-                            setFilter={setFilter}
-                            counts={counts}
-                            query={query}
-                            setQuery={setQuery}
-                            visible={visible}
-                            filtered={filtered}
-                            currentPage={currentPage}
-                            maxPage={maxPage}
-                            syncing={syncing}
-                            refresh={refresh}
-                            setModal={setModal}
-                            setSelection={setSelection}
-                            navigate={navigate}
-                            pageSize={pageSize}
-                            setTrackOpen={setTrackOpen}
-                        />
-                    )}
-                    {view === 'Settings' && (
-                        <SettingsPage
-                            session={session}
-                            onExit={onExit}
-                            telegram={telegram}
-                            telegramExpiry={telegramExpiry}
-                            setTelegram={setTelegram}
-                            setTelegramExpiry={setTelegramExpiry}
-                            setBotComplete={setBotComplete}
-                            setBotOpen={setBotOpen}
-                        />
-                    )}
-                </main>
-            </div>
+                {view === 'Dashboard' && (
+                    <DashboardPage
+                        items={items}
+                        drops={drops}
+                        saving={saving}
+                        average={average}
+                        focusItem={focusItem}
+                        range={range}
+                        setRange={setRange}
+                        onToggleAlert={toggleAlert}
+                        onAddProduct={() => setTrackOpen(true)}
+                        onNavigateSettings={() => navigate('Settings')}
+                    />
+                )}
+                {view === 'AI Insights' && (
+                    <AInsightsPage
+                        items={items}
+                        focusItem={focusItem}
+                        range={range}
+                        setRange={setRange}
+                        onSelect={setSelection}
+                        onToggleAlert={toggleAlert}
+                    />
+                )}
+                {((view === 'Dashboard' && items.length > 0) ||
+                    view === 'Price Alerts' ||
+                    view === 'Collections') && (
+                    <ProductListPage
+                        view={view}
+                        items={items}
+                        store={store}
+                        setStore={setStore}
+                        setPage={setPage}
+                        filter={filter}
+                        setFilter={setFilter}
+                        counts={counts}
+                        query={query}
+                        setQuery={setQuery}
+                        visible={visible}
+                        filtered={filtered}
+                        currentPage={currentPage}
+                        maxPage={maxPage}
+                        syncing={syncing}
+                        refresh={refresh}
+                        setModal={setModal}
+                        setSelection={setSelection}
+                        navigate={navigate}
+                        pageSize={pageSize}
+                        setTrackOpen={setTrackOpen}
+                    />
+                )}
+                {view === 'Settings' && (
+                    <SettingsPage
+                        onExit={onExit}
+                        telegram={telegram}
+                        telegramExpiry={telegramExpiry}
+                        setTelegram={setTelegram}
+                        setTelegramExpiry={setTelegramExpiry}
+                        setBotComplete={setBotComplete}
+                        setBotOpen={setBotOpen}
+                    />
+                )}
+            </main>
+
             {notice && (
                 <div
                     role="status"
@@ -353,6 +342,6 @@ function Workspace({
                     }}
                 />
             )}
-        </div>
+        </>
     );
 }

@@ -1,4 +1,3 @@
-export { EntryScreen, type DemoSession } from '../features/auth/ui/EntryScreen/EntryScreen';
 export { default as AlertsPage } from './alerts/AlertsPage';
 export { default as ProductListPage } from './collections/ProductListPage';
 export { default as DashboardPage } from './dashboard/DashboardPage';

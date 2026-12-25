@@ -1,52 +1,39 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 
-import { AuthGuard } from '../../features/auth';
 import { LoginPage, NotFoundPage } from '../../pages';
 import { AuthLayout, MainLayout } from '../../widgets';
+import App from '../App';
+import { ProtectedRoute, PublicOnlyRoute } from './ProtectedRoute';
 import { ROUTES } from './routes';
 
 export const router = createBrowserRouter([
     {
-        path: '/login',
-        element: <AuthLayout />,
+        element: <PublicOnlyRoute />,
         children: [
             {
-                path: '',
-                element: <LoginPage />,
+                path: ROUTES.LOGIN,
+                element: <AuthLayout />,
+                children: [
+                    {
+                        path: '',
+                        element: <LoginPage />,
+                    },
+                ],
             },
         ],
     },
     {
-        element: <AuthGuard />,
+        path: '/',
+        element: <ProtectedRoute />,
         children: [
             {
+                path: '',
                 element: <MainLayout />,
                 children: [
                     {
-                        path: '/',
-                        element: <Navigate to={ROUTES.DASHBOARD} replace />,
+                        path: 'dashboard',
+                        element: <App />,
                     },
-                    // {
-                    //     path: 'dashboard',
-                    //     element: <DashboardPage />,
-                    // },
-                    // {
-                    //     path: 'alerts',
-                    //     element: <AlertsPage />,
-                    // },
-                    // {
-                    //     path: 'insights',
-                    //     element: <InsightsPage />,
-                    // },
-                    // {
-                    //     path: 'collections',
-                    //     element: <CollectionsPage />,
-                    // },
-
-                    // {
-                    //     path: 'settings',
-                    //     element: <SettingsPage />,
-                    // },
                 ],
             },
         ],

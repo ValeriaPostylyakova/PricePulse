@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useUIStore } from '../shared/model/ui-store';
 import { Icon, IconButton } from '../shared/ui';
 
 export interface HeaderProps {
@@ -6,17 +7,16 @@ export interface HeaderProps {
 }
 
 export const Header: FC<HeaderProps> = () => {
+    const setMobileNav = useUIStore((state) => state.setMobileNav);
+
     return (
         <header className="relative z-20 border-b border-[#222224] bg-[#101011]">
             <div className="mx-auto flex max-w-[1580px] flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 lg:min-h-[77px] lg:flex-nowrap lg:px-7">
                 <IconButton
                     name="menu"
                     label="Открыть навигацию"
-                    // onClick={() => setMobileNav(true)}
                     className="lg:hidden"
-                    onClick={() => {
-                        // setMobileNav(true);
-                    }}
+                    onClick={() => setMobileNav(true)}
                 />
                 <span className="mr-auto text-lg font-bold tracking-tight lg:hidden">
                     Price<span className="text-violet-soft">Pulse</span>

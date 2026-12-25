@@ -1,17 +1,21 @@
 import { Link, useNavigate } from 'react-router';
 import { ROUTES } from '../app/router/routes';
+import { useAuthStore } from '../features/auth';
 import { nav } from '../shared/constants';
+import { useUIStore } from '../shared/model/ui-store';
 import { Icon } from '../shared/ui/icon';
 
 type SidebarProps = {};
 
 export const Sidebar = ({}: SidebarProps) => {
     const navigate = useNavigate();
+    const session = useAuthStore((state) => state.session);
+    const mobileNav = useUIStore((state) => state.mobileNav);
+    const setMobileNav = useUIStore((state) => state.setMobileNav);
 
     return (
         <aside
-            // className={`${mobileNav ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-40 w-[224px] flex-col border-r border-[#232325] bg-[#101011] px-3.5 pb-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-auto`}
-            className={`fixed inset-y-0 left-0 z-40 w-[224px] flex-col border-r border-[#232325] bg-[#101011] px-3.5 pb-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-auto`}
+            className={`${mobileNav ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-40 w-[224px] flex-col border-r border-[#232325] bg-[#101011] px-3.5 pb-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-auto`}
         >
             <div className="flex min-h-[77px] items-center gap-2.5 px-2.5">
                 <span className="grid size-[36px] shrink-0 place-items-center rounded-[10px] border border-[#b48aff] bg-[linear-gradient(145deg,#aa76ff,#7540e2)] text-white shadow-[0_0_16px_#834aff45,inset_0_1px_0_#fff5]">
@@ -24,7 +28,7 @@ export const Sidebar = ({}: SidebarProps) => {
                     type="button"
                     className="ml-auto grid size-11 place-items-center rounded-lg text-muted lg:hidden"
                     aria-label="Закрыть навигацию"
-                    // onClick={() => setMobileNav(false)}
+                    onClick={() => setMobileNav(false)}
                 >
                     <Icon name="close" />
                 </button>
@@ -70,11 +74,11 @@ export const Sidebar = ({}: SidebarProps) => {
                         className="mt-3 flex min-h-12 w-full items-center gap-2.5 rounded-[9px] px-1 text-left hover:bg-[#1b191e]"
                     >
                         <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#a67bda70] bg-[linear-gradient(145deg,#8e61bc,#533774)] text-sm font-bold text-white">
-                            {/* {session.email.slice(0, 2).toUpperCase()} */}
+                            {session?.email.slice(0, 2).toUpperCase()}
                         </span>
                         <span className="min-w-0">
                             <span className="block truncate text-sm font-semibold">
-                                {/* {session.email} */}
+                                {session?.email}
                             </span>
                             <span className="block text-xs text-muted">Личная рабочая область</span>
                         </span>

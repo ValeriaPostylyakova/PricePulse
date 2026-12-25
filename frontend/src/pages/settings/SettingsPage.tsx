@@ -1,7 +1,7 @@
+import { useAuthStore } from '../../features/auth';
 import { TelegramSettings } from '../../widgets';
 
 type Props = {
-    session: { email: string };
     onExit: () => void;
     telegram: 'off' | 'pending' | 'connected';
     telegramExpiry: number;
@@ -12,7 +12,6 @@ type Props = {
 };
 
 export default function SettingsPage({
-    session,
     onExit,
     telegram,
     telegramExpiry,
@@ -21,6 +20,8 @@ export default function SettingsPage({
     setBotComplete,
     setBotOpen,
 }: Props) {
+    const session = useAuthStore((state) => state.session);
+
     return (
         <>
             <div lang="ru" className="grid max-w-4xl gap-4">
@@ -29,7 +30,7 @@ export default function SettingsPage({
                 >
                     <div className="min-w-0">
                         <h2 className="text-lg font-semibold">Профиль</h2>
-                        <p className="mt-1 break-all text-sm text-muted">{session.email}</p>
+                        <p className="mt-1 break-all text-sm text-muted">{session?.email}</p>
                     </div>
                     <button
                         type="button"

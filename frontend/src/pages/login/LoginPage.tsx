@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import type { DemoSession } from '../../features/auth';
-import { LoginForm, RegisterForm } from '../../features/auth';
+import { useNavigate } from 'react-router';
+import type { DemoSession } from '../../app/App';
+import { ROUTES } from '../../app/router/routes';
+import { LoginForm, RegisterForm, useAuthStore } from '../../features/auth';
 
-export interface LoginPageProps {
-    // onEnter: (session: DemoSession) => void;
-}
+export interface LoginPageProps {}
 
 export default function LoginPage({}: LoginPageProps) {
     const [isRegister, setIsRegister] = useState(false);
 
-    const onEnter = (session: DemoSession) => {
-        console.log('onEnter', session);
+    const navigate = useNavigate();
+    const setSession = useAuthStore((s) => s.setSession);
+
+    const handleEnter = (next: DemoSession) => {
+        setSession(next);
+        navigate(ROUTES.DASHBOARD, { replace: true });
     };
 
     return (
@@ -55,7 +59,11 @@ export default function LoginPage({}: LoginPageProps) {
                     : 'Следите за ценами и узнавайте, когда товары снова в наличии.'}
             </p>
 
-            {isRegister ? <RegisterForm onEnter={onEnter} /> : <LoginForm onEnter={onEnter} />}
+            {isRegister ? (
+                <RegisterForm onEnter={handleEnter} />
+            ) : (
+                <LoginForm onEnter={handleEnter} />
+            )}
 
             <div className="mt-5 border-t border-line pt-3">
                 <p className="text-sm leading-relaxed text-muted">
@@ -64,7 +72,7 @@ export default function LoginPage({}: LoginPageProps) {
                 </p>
                 <button
                     type="button"
-                    onClick={() => onEnter({ email: 'alex@example.com', samples: true })}
+                    onClick={() => handleEnter({ email: 'alex@example.com', samples: true })}
                     className="min-h-11 rounded-md text-left text-sm font-semibold text-violet-soft hover:text-white"
                 >
                     Открыть демо с товарами <span aria-hidden="true">↗</span>
