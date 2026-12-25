@@ -1,5 +1,4 @@
-import { Icon } from '../../ui/icon';
-import { ProductArt } from '../../ui/ProductArt';
+import { Icon, ProductArt } from '../../../../shared/ui';
 
 interface EntryScreenRightProps {}
 

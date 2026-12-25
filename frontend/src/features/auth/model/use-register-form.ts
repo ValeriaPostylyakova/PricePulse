@@ -1,10 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import {
-    registerSchema,
-    type RegisterFormInput,
-    type RegisterFormOutput,
-} from '../../schemas/auth.schemas';
+import { registerSchema, type RegisterFormInput, type RegisterFormOutput } from './authSchemas';
 
 export function useRegisterForm(
     defaultValues: RegisterFormInput,

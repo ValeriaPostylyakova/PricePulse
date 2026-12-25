@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import type { Item, Range } from '../constants';
-import { money } from '../lib/formatСurrency';
-import { drop } from '../lib/hasPriceDrop';
-import { smooth } from '../lib/smoothPath';
-import { Icon } from '../ui/icon';
+import type { Item, Range } from '../shared/constants';
+import { money } from '../shared/lib/formatСurrency';
+import { drop } from '../shared/lib/hasPriceDrop';
+import { smooth } from '../shared/lib/smoothPath';
+import { Icon } from '../shared/ui/icon';
 
 interface PriceChartProps {
     item: Item;

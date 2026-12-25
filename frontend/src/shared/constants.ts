@@ -1,4 +1,4 @@
-import type { ranges } from './widgets/PriceChart';
+import type { ranges } from '../widgets/PriceChart';
 
 export const nav = [
     ['Dashboard', 'dashboard'],

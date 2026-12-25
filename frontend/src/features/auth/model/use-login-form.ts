@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { loginSchema, type LoginFormInput, type LoginFormOutput } from '../../schemas/auth.schemas';
+import { loginSchema, type LoginFormInput, type LoginFormOutput } from './authSchemas';
 
 export function useLoginForm(
     defaultValues: LoginFormInput,

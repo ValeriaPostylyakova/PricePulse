@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
-import type { Channel, TrackingRule } from '../constants';
-import { channels } from '../constants';
-import { parseProductUrl } from '../lib/parseProductUrl';
-import { Modal } from '../ui/Modal';
-import { Icon } from '../ui/icon';
+import type { Channel, TrackingRule } from '../shared/constants';
+import { channels } from '../shared/constants';
+import { parseProductUrl } from '../shared/lib/parseProductUrl';
+import { Modal } from '../shared/ui/Modal';
+import { Icon } from '../shared/ui/icon';
 
 const sampleUrl = 'https://www.amazon.com/sony-wh-1000xm5/dp/B09XS7JWHH';
 const methods = [

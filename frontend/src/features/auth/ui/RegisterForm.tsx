@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { extractErrorMessage } from '../../../../api/error';
-import { useRegister } from '../../../hooks/queries/auth.queries';
+
 import { Icon } from '../../../shared/ui/icon';
-import type { EntryScreenLeftProps } from '../../../shared/widgets/EntryScreen/EntryScreenLeft';
-import type { RegisterFormInput, RegisterFormOutput } from '../../schemas/auth.schemas';
+
+import { extractErrorMessage } from '../../../shared/api/error';
+import { useRegister } from '../api/authQuery';
+import type { RegisterFormInput, RegisterFormOutput } from '../model/authSchemas';
 import { useRegisterForm } from '../model/use-register-form';
 
 interface RegisterFormProps {
-    onEnter: EntryScreenLeftProps['onEnter'];
+    // onEnter: EntryScreenLeftProps['onEnter'];
 }
 
 const initialValuesRegister: RegisterFormInput = {
@@ -15,9 +16,13 @@ const initialValuesRegister: RegisterFormInput = {
     password: '',
 };
 
-export function RegisterForm({ onEnter }: RegisterFormProps) {
+export function RegisterForm({}: RegisterFormProps) {
     const [showPassword, setShowPassword] = useState(false);
     const { mutate: registerMutate } = useRegister();
+
+    const onEnter = (values: { email: string; samples: boolean }) => {
+        // onEnter?.(values);
+    };
 
     const handleRegister = (values: RegisterFormOutput) => {
         registerMutate(values, {

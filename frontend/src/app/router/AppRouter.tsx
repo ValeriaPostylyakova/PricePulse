@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 
 import { AuthGuard } from '../../features/auth';
-import { DashboardPage, LoginPage, NotFoundPage } from '../../pages';
-import { AuthLayout, MainLayout } from '../../shared/widgets';
+import { LoginPage, NotFoundPage } from '../../pages';
+import { AuthLayout, MainLayout } from '../../widgets';
 import { ROUTES } from './routes';
 
 export const router = createBrowserRouter([
@@ -26,10 +26,27 @@ export const router = createBrowserRouter([
                         path: '/',
                         element: <Navigate to={ROUTES.DASHBOARD} replace />,
                     },
-                    {
-                        path: 'dashboard',
-                        element: <DashboardPage />,
-                    },
+                    // {
+                    //     path: 'dashboard',
+                    //     element: <DashboardPage />,
+                    // },
+                    // {
+                    //     path: 'alerts',
+                    //     element: <AlertsPage />,
+                    // },
+                    // {
+                    //     path: 'insights',
+                    //     element: <InsightsPage />,
+                    // },
+                    // {
+                    //     path: 'collections',
+                    //     element: <CollectionsPage />,
+                    // },
+
+                    // {
+                    //     path: 'settings',
+                    //     element: <SettingsPage />,
+                    // },
                 ],
             },
         ],

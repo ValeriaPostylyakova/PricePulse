@@ -1,7 +1,7 @@
-import type { Item } from '../constants';
-import { money } from '../lib/formatСurrency';
-import { Icon } from '../ui/icon';
-import { Switch } from '../ui/Switch';
+import type { Item } from '../shared/constants';
+import { money } from '../shared/lib/formatСurrency';
+import { Icon } from '../shared/ui/icon';
+import { Switch } from '../shared/ui/Switch';
 
 interface VerdictProps {
     item: Item;

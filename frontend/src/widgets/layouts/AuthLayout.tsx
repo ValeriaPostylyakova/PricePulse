@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router';
-import { ROUTES } from '../../../app/router/routes';
-import { EntryScreenHeader, EntryScreenRight, useAuthStore } from '../../../features/auth';
+import { ROUTES } from '../../app/router/routes';
+import { EntryScreenHeader, EntryScreenRight, useAuthStore } from '../../features/auth';
 
 export default function AuthLayout() {
     const accessToken = useAuthStore((s) => s.accessToken);

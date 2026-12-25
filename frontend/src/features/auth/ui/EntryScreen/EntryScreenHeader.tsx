@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Icon } from '../../ui/icon';
+import { Icon } from '../../../../shared/ui';
 
 export const EntryScreenHeader: FC = () => {
     return (
