@@ -4,28 +4,22 @@ import { extractErrorMessage } from '../../../shared/api/error';
 import { Icon } from '../../../shared/ui';
 import { useLogin } from '../api/authQuery';
 import type { LoginFormInput, LoginFormOutput } from '../model/authSchemas';
-import type { DemoSession } from '../model/authStore';
 import { useLoginForm } from '../model/use-login-form';
 
-interface LoginFormProps extends LoginPageProps {
-    onEnter: (session: DemoSession) => void;
-}
+interface LoginFormProps extends LoginPageProps {}
 
 const initialValuesLogin: LoginFormInput = {
     username: '',
     password: '',
 };
 
-export function LoginForm({ onEnter }: LoginFormProps) {
+export function LoginForm({}: LoginFormProps) {
     const [showPassword, setShowPassword] = useState(false);
 
     const { mutate: loginMutate } = useLogin();
 
     const handleLogin = async (values: LoginFormOutput) => {
         loginMutate(values, {
-            onSuccess: () => {
-                onEnter?.({ email: values.username, samples: false });
-            },
             onError: (error) => {
                 form.setError('root', { message: extractErrorMessage(error) });
             },

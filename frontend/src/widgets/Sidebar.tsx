@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { ROUTES } from '../app/router/routes';
 import { useAuthStore } from '../features/auth';
 import { nav } from '../shared/constants';
@@ -8,7 +8,6 @@ import { Icon } from '../shared/ui/icon';
 type SidebarProps = {};
 
 export const Sidebar = ({}: SidebarProps) => {
-    const navigate = useNavigate();
     const session = useAuthStore((state) => state.session);
     const mobileNav = useUIStore((state) => state.mobileNav);
     const setMobileNav = useUIStore((state) => state.setMobileNav);
@@ -37,21 +36,30 @@ export const Sidebar = ({}: SidebarProps) => {
                 Рабочая область
             </div>
             <nav className="mt-2 flex flex-col gap-1" aria-label="Main navigation">
-                {nav.map(([label, icon]) => (
-                    <button
-                        type="button"
-                        key={label}
-                        // aria-current={label === view ? 'page' : undefined}
-                        onClick={() => navigate(label)}
-                        // className={`flex min-h-11 w-full items-center gap-3 rounded-[9px] border px-2.5 text-left text-sm font-semibold transition-colors ${label === view ? 'border-[#463557] bg-[linear-gradient(90deg,#2e2042,#201a2a)] text-[#e1ccff]' : 'border-transparent text-muted hover:bg-[#1b191e] hover:text-white'}`}
-                        className={`flex min-h-11 w-full items-center gap-3 rounded-[9px] border px-2.5 text-left text-sm font-semibold transition-colors `}
+                {nav.map(([label, icon, path]) => (
+                    <NavLink
+                        key={path}
+                        to={path}
+                        end={path === ROUTES.DASHBOARD}
+                        onClick={() => setMobileNav(false)}
+                        className={({ isActive }) =>
+                            `flex min-h-11 w-full items-center gap-3 rounded-[9px] border px-2.5 text-left text-sm font-semibold transition-colors ${
+                                isActive
+                                    ? 'border-[#463557] bg-[linear-gradient(90deg,#2e2042,#201a2a)] text-[#e1ccff]'
+                                    : 'border-transparent text-muted hover:bg-[#1b191e] hover:text-white'
+                            }`
+                        }
                     >
-                        <Icon name={icon} size={17} />
-                        {label}
-                        {/* {label === view && (
-                            <span className="ml-auto h-4 w-[3px] rounded-full bg-[#b987ff] shadow-[0_0_8px_#a475ff88]" />
-                        )} */}
-                    </button>
+                        {({ isActive }) => (
+                            <>
+                                <Icon name={icon} size={17} />
+                                {label}
+                                {isActive && (
+                                    <span className="ml-auto h-4 w-[3px] rounded-full bg-[#b987ff] shadow-[0_0_8px_#a475ff88]" />
+                                )}
+                            </>
+                        )}
+                    </NavLink>
                 ))}
             </nav>
             <div className="mt-auto pt-4">

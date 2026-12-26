@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router';
+import { ROUTES } from '../../app/router/routes';
 import type { Item, Range } from '../../shared/constants';
 import { money } from '../../shared/lib/formatСurrency';
 import { Icon } from '../../shared/ui';
@@ -14,7 +16,6 @@ type Props = {
     setRange: (range: Range) => void;
     onToggleAlert: (id: number) => void;
     onAddProduct: () => void;
-    onNavigateSettings: () => void;
 };
 
 const panel = 'rounded-[17px] border border-line bg-panel shadow-[0_2px_9px_#0004]';
@@ -36,8 +37,9 @@ export default function DashboardPage({
     setRange,
     onToggleAlert,
     onAddProduct,
-    onNavigateSettings,
 }: Props) {
+    const navigate = useNavigate();
+
     const stats: Stat[] = [
         {
             label: 'Активные отслеживания',
@@ -125,7 +127,7 @@ export default function DashboardPage({
                     </button>
                     <button
                         type="button"
-                        onClick={onNavigateSettings}
+                        onClick={() => navigate(ROUTES.SETTINGS)}
                         className="mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white"
                     >
                         Настроить уведомления

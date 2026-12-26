@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import { useAuthStore } from '../features/auth';
 import { AInsightsPage, DashboardPage, ProductListPage, SettingsPage } from '../pages';
 import {
@@ -11,64 +11,36 @@ import {
     type View,
 } from '../shared/constants';
 import { drop, reached } from '../shared/lib/hasPriceDrop';
-import { useUIStore } from '../shared/model/ui-store';
-import { Calendar } from '../shared/ui';
+import { useCurrentView } from '../shared/lib/useCurrentView';
 import { Icon } from '../shared/ui/icon';
 import { TrackProductModal } from '../widgets';
-import BotDemoModal from '../widgets/BotDemoModal';
 import ItemModal from '../widgets/ItemModal';
 import { ROUTES } from './router/routes';
 
 const viewPaths: Record<View, string> = {
-    Dashboard: '/dashboard',
-    'Price Alerts': '/alerts',
-    'AI Insights': '/insights',
-    Collections: '/collections',
-    Settings: '/settings',
+    Dashboard: ROUTES.DASHBOARD,
+    'Price Alerts': ROUTES.ALERTS,
+    'AI Insights': ROUTES.INSIGHTS,
+    Collections: ROUTES.COLLECTIONS,
+    Settings: ROUTES.SETTINGS,
 };
 export type DemoSession = { email: string; samples: boolean };
 
-function getView(pathname: string): View | null {
-    return (Object.keys(viewPaths) as View[]).find((view) => viewPaths[view] === pathname) ?? null;
-}
-
 export default function App() {
-    const location = useLocation();
-    const navigate = useNavigate();
-    const view = getView(location.pathname);
-
-    const session = useAuthStore((s) => s.session);
-    const setSession = useAuthStore((s) => s.setSession);
+    const view = useCurrentView();
 
     if (!view) {
         return <Navigate to={ROUTES.DASHBOARD} replace />;
     }
 
-    return (
-        <Workspace
-            session={session}
-            view={view}
-            onNavigate={(next) => navigate(viewPaths[next])}
-            onExit={() => {
-                setSession(null);
-                navigate(ROUTES.LOGIN, { replace: true });
-            }}
-        />
-    );
+    return <Workspace />;
 }
 
-function Workspace({
-    session,
-    view,
-    onNavigate,
-    onExit,
-}: {
-    session: DemoSession | null;
-    view: View;
-    onNavigate: (view: View) => void;
-    onExit: () => void;
-}) {
-    const setMobileNav = useUIStore((state) => state.setMobileNav);
+function Workspace() {
+    const session = useAuthStore((s) => s.session);
+    const navigate = useNavigate();
+
+    const view = useCurrentView();
 
     const [items, setItems] = useState<Item[]>(() => (session?.samples ? initial : []));
     const [filter, setFilter] = useState<Filter>('All Items');
@@ -76,16 +48,12 @@ function Workspace({
     const [selection, setSelection] = useState(1);
     const [url, setUrl] = useState('');
     const [trackOpen, setTrackOpen] = useState(false);
-    const [telegram, setTelegram] = useState<'off' | 'pending' | 'connected'>('off');
-    const [telegramExpiry, setTelegramExpiry] = useState(0);
-    const [botOpen, setBotOpen] = useState(false);
-    const [botComplete, setBotComplete] = useState(false);
+
     const [auto, setAuto] = useState(true);
     const [utilities, setUtilities] = useState<'search' | 'notifications' | null>(null);
     const [query, setQuery] = useState('');
     const [store, setStore] = useState('');
     const [page, setPage] = useState(0);
-    const [unread, setUnread] = useState(true);
     const [syncing, setSyncing] = useState<number[]>([]);
     const [modal, setModal] = useState<{
         kind: 'edit' | 'delete';
@@ -111,7 +79,7 @@ function Workspace({
           drops.length
         : 0;
     const focusItem = items.find((item) => item.id === selection) ?? items[0];
-    const alerts = drops.slice(0, 3);
+
     const source = view === 'Price Alerts' ? items.filter((item) => item.alert) : items;
     const narrowed = source.filter(
         (item) =>
@@ -131,22 +99,7 @@ function Workspace({
     const maxPage = Math.max(0, Math.ceil(filtered.length / pageSize) - 1);
     const currentPage = Math.min(page, maxPage);
     const visible = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
-    const summary: Record<View, string> = {
-        Dashboard: 'Отслеживайте цены, находите выгодные предложения и покупайте в нужный момент.',
-        'Price Alerts': 'Управляйте включёнными правилами отслеживания наличия и цен.',
-        'AI Insights': 'Изучайте историю цен и оценку выгодности отслеживаемых товаров.',
-        Collections: 'Просматривайте отслеживаемые товары по магазинам.',
-        Settings: 'Управляйте профилем и каналами уведомлений.',
-    };
 
-    function navigate(next: View) {
-        onNavigate(next);
-        setStore('');
-        setFilter('All Items');
-        setPage(0);
-        setMobileNav(false);
-        setUtilities(null);
-    }
     function toggleAlert(id: number) {
         setItems((prev) =>
             prev.map((item) => (item.id === id ? { ...item, alert: !item.alert } : item)),
@@ -197,7 +150,7 @@ function Workspace({
             rule,
         };
         setItems((prev) => [item, ...prev]);
-        navigate('Dashboard');
+        navigate(ROUTES.DASHBOARD);
         setQuery('');
         setUrl('');
         closeTrack();
@@ -206,80 +159,56 @@ function Workspace({
 
     return (
         <>
-            <main className="mx-auto max-w-[1580px] px-4 pt-6 pb-8 lg:px-7">
-                <div className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-                    <div>
-                        <h1 className="text-[30px] leading-[1.15] font-semibold tracking-[-0.048em] sm:text-[34px]">
-                            {view === 'Settings' ? 'Настройки' : view}
-                        </h1>
-                        <p className="mt-1.5 text-sm text-muted">{summary[view]}</p>
-                    </div>
-                    <Calendar />
-                </div>
-
-                {view === 'Dashboard' && (
-                    <DashboardPage
-                        items={items}
-                        drops={drops}
-                        saving={saving}
-                        average={average}
-                        focusItem={focusItem}
-                        range={range}
-                        setRange={setRange}
-                        onToggleAlert={toggleAlert}
-                        onAddProduct={() => setTrackOpen(true)}
-                        onNavigateSettings={() => navigate('Settings')}
-                    />
-                )}
-                {view === 'AI Insights' && (
-                    <AInsightsPage
-                        items={items}
-                        focusItem={focusItem}
-                        range={range}
-                        setRange={setRange}
-                        onSelect={setSelection}
-                        onToggleAlert={toggleAlert}
-                    />
-                )}
-                {((view === 'Dashboard' && items.length > 0) ||
-                    view === 'Price Alerts' ||
-                    view === 'Collections') && (
-                    <ProductListPage
-                        view={view}
-                        items={items}
-                        store={store}
-                        setStore={setStore}
-                        setPage={setPage}
-                        filter={filter}
-                        setFilter={setFilter}
-                        counts={counts}
-                        query={query}
-                        setQuery={setQuery}
-                        visible={visible}
-                        filtered={filtered}
-                        currentPage={currentPage}
-                        maxPage={maxPage}
-                        syncing={syncing}
-                        refresh={refresh}
-                        setModal={setModal}
-                        setSelection={setSelection}
-                        navigate={navigate}
-                        pageSize={pageSize}
-                        setTrackOpen={setTrackOpen}
-                    />
-                )}
-                {view === 'Settings' && (
-                    <SettingsPage
-                        onExit={onExit}
-                        telegram={telegram}
-                        telegramExpiry={telegramExpiry}
-                        setTelegram={setTelegram}
-                        setTelegramExpiry={setTelegramExpiry}
-                        setBotComplete={setBotComplete}
-                        setBotOpen={setBotOpen}
-                    />
-                )}
-            </main>
+            {view === 'Dashboard' && (
+                <DashboardPage
+                    items={items}
+                    drops={drops}
+                    saving={saving}
+                    average={average}
+                    focusItem={focusItem}
+                    range={range}
+                    setRange={setRange}
+                    onToggleAlert={toggleAlert}
+                    onAddProduct={() => setTrackOpen(true)}
+                />
+            )}
+            {view === 'AI Insights' && (
+                <AInsightsPage
+                    items={items}
+                    focusItem={focusItem}
+                    range={range}
+                    setRange={setRange}
+                    onSelect={setSelection}
+                    onToggleAlert={toggleAlert}
+                />
+            )}
+            {((view === 'Dashboard' && items.length > 0) ||
+                view === 'Price Alerts' ||
+                view === 'Collections') && (
+                <ProductListPage
+                    view={view}
+                    items={items}
+                    store={store}
+                    setStore={setStore}
+                    setPage={setPage}
+                    filter={filter}
+                    setFilter={setFilter}
+                    counts={counts}
+                    query={query}
+                    setQuery={setQuery}
+                    visible={visible}
+                    filtered={filtered}
+                    currentPage={currentPage}
+                    maxPage={maxPage}
+                    syncing={syncing}
+                    refresh={refresh}
+                    setModal={setModal}
+                    setSelection={setSelection}
+                    pageSize={pageSize}
+                    setTrackOpen={setTrackOpen}
+                />
+            )}
+            {view === 'Settings' && <SettingsPage />}
 
             {notice && (
                 <div
@@ -298,21 +227,7 @@ function Workspace({
                     onSave={addItem}
                 />
             )}
-            {botOpen && (
-                <BotDemoModal
-                    botComplete={botComplete}
-                    telegram={telegram}
-                    onClose={() => setBotOpen(false)}
-                    onStart={() => {
-                        if (Date.now() >= telegramExpiry) {
-                            setTelegram('off');
-                            return;
-                        }
-                        setTelegram('connected');
-                        setBotComplete(true);
-                    }}
-                />
-            )}
+
             {modal && (
                 <ItemModal
                     kind={modal.kind}

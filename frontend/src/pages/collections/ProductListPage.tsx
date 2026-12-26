@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router';
+import { ROUTES } from '../../app/router/routes';
 import { filters } from '../../shared/constants';
 import { money } from '../../shared/lib/formatСurrency';
 import { drop } from '../../shared/lib/hasPriceDrop';
@@ -23,7 +25,7 @@ type Props = {
     refresh: (ids: number[]) => void;
     setModal: (value: any) => void;
     setSelection: (id: number) => void;
-    navigate: (view: any) => void;
+
     pageSize: number;
 };
 
@@ -51,10 +53,11 @@ export default function ProductListPage(props: Props) {
         refresh,
         setModal,
         setSelection,
-        navigate,
         setTrackOpen,
         pageSize,
     } = props;
+
+    const navigate = useNavigate();
 
     return (
         <>
@@ -104,7 +107,7 @@ export default function ProductListPage(props: Props) {
                     </button>
                     <button
                         type="button"
-                        onClick={() => navigate('Settings')}
+                        onClick={() => navigate(ROUTES.SETTINGS)}
                         className="mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white"
                     >
                         Настроить уведомления

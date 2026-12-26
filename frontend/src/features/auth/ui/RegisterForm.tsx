@@ -6,27 +6,21 @@ import type { LoginPageProps } from '../../../pages/login/LoginPage';
 import { extractErrorMessage } from '../../../shared/api/error';
 import { useRegister } from '../api/authQuery';
 import type { RegisterFormInput, RegisterFormOutput } from '../model/authSchemas';
-import type { DemoSession } from '../model/authStore';
 import { useRegisterForm } from '../model/use-register-form';
 
-interface RegisterFormProps extends LoginPageProps {
-    onEnter: (session: DemoSession) => void;
-}
+interface RegisterFormProps extends LoginPageProps {}
 
 const initialValuesRegister: RegisterFormInput = {
     email: '',
     password: '',
 };
 
-export function RegisterForm({ onEnter }: RegisterFormProps) {
+export function RegisterForm({}: RegisterFormProps) {
     const [showPassword, setShowPassword] = useState(false);
     const { mutate: registerMutate } = useRegister();
 
     const handleRegister = (values: RegisterFormOutput) => {
         registerMutate(values, {
-            onSuccess: () => {
-                onEnter?.({ email: values.email, samples: false });
-            },
             onError: (error) => {
                 form.setError('root', { message: extractErrorMessage(error) });
             },

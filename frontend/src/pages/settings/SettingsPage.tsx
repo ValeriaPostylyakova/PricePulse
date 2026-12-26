@@ -1,26 +1,25 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { ROUTES } from '../../app/router/routes';
 import { useAuthStore } from '../../features/auth';
-import { TelegramSettings } from '../../widgets';
+import { BotDemoModal, TelegramSettings } from '../../widgets';
 
-type Props = {
-    onExit: () => void;
-    telegram: 'off' | 'pending' | 'connected';
-    telegramExpiry: number;
-    setTelegram: (value: 'off' | 'pending' | 'connected') => void;
-    setTelegramExpiry: (value: number) => void;
-    setBotComplete: (value: boolean) => void;
-    setBotOpen: (value: boolean) => void;
-};
+type Props = {};
 
-export default function SettingsPage({
-    onExit,
-    telegram,
-    telegramExpiry,
-    setTelegram,
-    setTelegramExpiry,
-    setBotComplete,
-    setBotOpen,
-}: Props) {
+export default function SettingsPage({}: Props) {
+    const [telegram, setTelegram] = useState<'off' | 'pending' | 'connected'>('off');
+    const [telegramExpiry, setTelegramExpiry] = useState(0);
+    const [botOpen, setBotOpen] = useState(false);
+    const [botComplete, setBotComplete] = useState(false);
+
+    const navigate = useNavigate();
     const session = useAuthStore((state) => state.session);
+    const clearAuth = useAuthStore((state) => state.clearAuth);
+
+    const onExit = () => {
+        clearAuth();
+        navigate(ROUTES.LOGIN, { replace: true });
+    };
 
     return (
         <>
@@ -37,7 +36,7 @@ export default function SettingsPage({
                         onClick={onExit}
                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#38343e] bg-[#1e1c21] px-3.5 text-sm font-semibold hover:bg-[#28232e]"
                     >
-                        Выйти из демо
+                        {session?.samples ? 'Выйти из демо' : 'Выйти из аккаунта'}
                     </button>
                 </section>
                 <TelegramSettings
@@ -56,6 +55,22 @@ export default function SettingsPage({
                     }}
                 />
             </div>
+
+            {botOpen && (
+                <BotDemoModal
+                    botComplete={botComplete}
+                    telegram={telegram}
+                    onClose={() => setBotOpen(false)}
+                    onStart={() => {
+                        if (Date.now() >= telegramExpiry) {
+                            setTelegram('off');
+                            return;
+                        }
+                        setTelegram('connected');
+                        setBotComplete(true);
+                    }}
+                />
+            )}
         </>
     );
 }

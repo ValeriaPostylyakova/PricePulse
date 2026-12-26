@@ -1,14 +1,16 @@
+import { ROUTES } from '../app/router/routes';
 import type { ranges } from '../widgets/PriceChart';
 
 export const nav = [
-    ['Dashboard', 'dashboard'],
-    ['Price Alerts', 'bell'],
-    ['AI Insights', 'sparkle'],
-    ['Collections', 'folder'],
-    ['Settings', 'settings'],
+    ['Dashboard', 'dashboard', ROUTES.DASHBOARD],
+    ['Price Alerts', 'bell', ROUTES.ALERTS],
+    ['AI Insights', 'sparkle', ROUTES.INSIGHTS],
+    ['Collections', 'folder', ROUTES.COLLECTIONS],
+    ['Settings', 'settings', ROUTES.SETTINGS],
 ] as const;
 
 export type View = (typeof nav)[number][0];
+
 export type Art = 'headphones' | 'mouse' | 'console' | 'buds' | 'camera' | 'box';
 export const channels = [
     ['Web Push', 'bell'],

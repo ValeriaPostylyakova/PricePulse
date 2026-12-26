@@ -66,7 +66,7 @@ api.interceptors.response.use(
                 originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
                 return api(originalRequest);
             } catch (refreshError) {
-                useAuthStore.getState().setAccessToken(null);
+                useAuthStore.getState().clearAuth();
                 return Promise.reject(new Error(extractErrorMessage(refreshError)));
             }
         }
