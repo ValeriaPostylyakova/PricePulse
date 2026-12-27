@@ -29,6 +29,7 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.1.8",
     "types-aioboto3[s3]>=13.0.0",
     "uvicorn[standard]>=0.54.0",
+    "aiogram>=3.34.0",
 ]
 
 

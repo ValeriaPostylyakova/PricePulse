@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '../model/authStore';
 import { authApi } from './authApi';
 
@@ -19,41 +19,34 @@ export function useMe() {
 }
 
 export function useLogin() {
-    const queryClient = useQueryClient();
     const setAuth = useAuthStore((s) => s.setAuth);
 
     return useMutation({
         mutationFn: authApi.login,
         onSuccess: (data, variables) => {
             setAuth(data.access_token, { email: variables.username, samples: false });
-            queryClient.invalidateQueries({ queryKey: AUTH_KEYS.me });
         },
     });
 }
 
 export function useRegister() {
-    const queryClient = useQueryClient();
     const setAuth = useAuthStore((s) => s.setAuth);
 
     return useMutation({
         mutationFn: authApi.register,
         onSuccess: (data, variables) => {
             setAuth(data.access_token, { email: variables.email, samples: false });
-            queryClient.invalidateQueries({ queryKey: AUTH_KEYS.me });
         },
     });
 }
 
 export function useLogout() {
-    const queryClient = useQueryClient();
     const setAuth = useAuthStore((s) => s.setAuth);
 
     return useMutation({
         mutationFn: authApi.logout,
         onSettled: () => {
             setAuth(null, null);
-            queryClient.setQueryData(AUTH_KEYS.me, null);
-            queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
         },
     });
 }

@@ -24,8 +24,10 @@ export function TelegramSettings({
         const timer = window.setInterval(() => setNow(Date.now()), 1000);
         return () => window.clearInterval(timer);
     }, [status, expires]);
+
     const seconds = Math.max(0, Math.ceil((expires - now) / 1000));
     const expired = status === 'pending' && !seconds;
+
     const label =
         status === 'connected'
             ? 'Telegram подключен'
@@ -116,7 +118,6 @@ export function TelegramSettings({
                             {expired ? 'Создать новую ссылку' : 'Подключить Telegram'}
                         </button>
                     )}
-                    <span className="text-sm text-muted">Демо: реальный бот не подключается.</span>
                 </div>
             </div>
         </section>

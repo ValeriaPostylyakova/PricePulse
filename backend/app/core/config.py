@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     RABBITMQ_DEFAULT_PASS: str
     RABBITMQ_DEFAULT_VHOST: str = "/"
 
+    TELEGRAM_BOT_USERNAME: str
+    TELEGRAM_BOT_API_KEY: str
+
     @property
     def DATABASE_URL(self) -> str:
         return f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.POSTGRES_DB}"

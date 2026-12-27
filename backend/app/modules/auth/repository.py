@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from app.models import User, UserSession
+from app.modules.auth.models import User, UserSession
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -101,3 +101,22 @@ class AuthRepository:
         except Exception:
             await self.session.rollback()
             raise
+
+    async def update_telegram_chat_id(self, user_id: UUID, chat_id: int):
+        stmt = update(User).where(User.id == user_id).values(telegram_chat_id=chat_id)
+        await self.session.execute(stmt)
+        await self.session.commit()
+
+    async def get_user_telegram_chat_id(self, chat_id: int) -> User | None:
+        stmt = select(User).where(User.telegram_chat_id == chat_id)
+        return await self.session.scalar(stmt)
+
+    async def has_telegram_chat_id(self, user_id: UUID) -> bool:
+        stmt = select(User.telegram_chat_id).where(User.id == user_id)
+        chat_id = await self.session.scalar(stmt)
+        return chat_id is not None
+
+    async def clear_telegram_chat_id(self, user_id: UUID):
+        stmt = update(User).where(User.id == user_id).values(telegram_chat_id=None)
+        await self.session.execute(stmt)
+        await self.session.commit()

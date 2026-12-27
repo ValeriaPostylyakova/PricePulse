@@ -6,11 +6,13 @@ from app.core.security import (
     unauthorized,
 )
 from app.infrastructure.database import get_async_session
-from app.models import User
-from app.repositories.auth_repository import AuthRepository
-from app.services.auth_service import AuthService
+from app.infrastructure.redis import get_async_redis_client
+from app.modules.auth.models import User
+from app.modules.auth.repository import AuthRepository
+from app.modules.auth.service import AuthService
 from fastapi import Depends
 from jwt.exceptions import InvalidTokenError
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -22,8 +24,9 @@ async def get_auth_repository(
 
 def get_auth_service(
     repository: AuthRepository = Depends(get_auth_repository),
+    redis_client: Redis = Depends(get_async_redis_client),
 ) -> AuthService:
-    return AuthService(repository)
+    return AuthService(repository, redis_client)
 
 
 async def get_current_user(
@@ -45,7 +48,7 @@ async def get_current_user(
 
 
 if TYPE_CHECKING:
-    from app.models import User
+    from modules.auth.models import User
 
 CurrentUser = Annotated[
     "User",

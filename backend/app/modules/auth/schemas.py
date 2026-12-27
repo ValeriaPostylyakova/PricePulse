@@ -26,3 +26,9 @@ class UserResponse(BaseModel):
     id: UUID
     email: str
     telegram_chat_id: int | None = None
+
+
+class TelegramLinkResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    url: str
+    expires_in: int

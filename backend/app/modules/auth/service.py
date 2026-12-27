@@ -1,3 +1,4 @@
+import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -10,17 +11,20 @@ from app.core.security import (
     hash_refresh_token,
     verify_password,
 )
-from app.models import User, UserSession
-from app.repositories.auth_repository import AuthRepository
-from app.schemas.auth_chemas import (
+from app.modules.auth.models import User, UserSession
+from app.modules.auth.repository import AuthRepository
+from app.modules.auth.schemas import (
     RegisterRequest,
+    TelegramLinkResponse,
 )
 from fastapi.security import OAuth2PasswordRequestForm
+from redis.asyncio import Redis
 
 
 class AuthService:
-    def __init__(self, auth_repository: AuthRepository):
+    def __init__(self, auth_repository: AuthRepository, async_redis_client: Redis):
         self.repository = auth_repository
+        self.redis_client = async_redis_client
 
     async def _generate_tokens_and_session(self, user_id: UUID) -> tuple[str, str]:
         now = datetime.now(UTC)
@@ -99,3 +103,27 @@ class AuthService:
         await self.repository.revoke_refresh_token(
             refresh_token_hash=hash_refresh_token(refresh_token),
         )
+
+    async def create_connect_link(self, user_id: UUID) -> TelegramLinkResponse:
+        existing = await self.repository.has_telegram_chat_id(user_id)
+
+        if existing:
+            raise ApplicationError(detail="Telegram уже привязан к этому аккаунту")
+
+        token = secrets.token_urlsafe(32)
+        redis_key = f"auth:user:tg:link:{token}"
+
+        await self.redis_client.set(redis_key, str(user_id), ex=600)
+
+        return TelegramLinkResponse(
+            url=f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?start={token}",
+            expires_in=600,
+        )
+
+    async def disconnect_telegram(self, user_id: UUID) -> None:
+        if not await self.repository.has_telegram_chat_id(user_id):
+            raise ApplicationError(
+                detail="Telegram не привязан к этому аккаунту",
+            )
+
+        await self.repository.clear_telegram_chat_id(user_id)

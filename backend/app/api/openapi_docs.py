@@ -158,25 +158,3 @@ EXAMPLE_USER_RESPONSE = {
     "access_token": EXAMPLE_ACCESS_TOKEN,
     "token_type": "bearer",
 }
-
-GAME_INFO_EXAMPLES: dict[str, tuple[str, Any]] = {
-    "snake": (
-        "Snake, seed=5",
-        {
-            "game_name": "snake",
-            "seed": 5,
-            "rules": {
-                "field_size": 20,
-                "max_commands": 250,
-                "opposite_directions": {
-                    "up": "down",
-                    "down": "up",
-                    "left": "right",
-                    "right": "left",
-                },
-                "available_commands": ["up", "down", "left", "right"],
-            },
-            "initial_state": {"snake_body": [[10, 10], [10, 9], [10, 8]]},
-        },
-    )
-}

@@ -9,13 +9,14 @@ from app.api.openapi_docs import (
 )
 from app.core.exceptions import ApplicationError
 from app.core.security import delete_refresh_token, set_refresh_cookie
-from app.dependencies.auth_dep import CurrentUser, get_auth_service
-from app.schemas.auth_chemas import (
+from app.modules.auth.dependencies import CurrentUser, get_auth_service
+from app.modules.auth.schemas import (
     RegisterRequest,
+    TelegramLinkResponse,
     TokenResponse,
     UserResponse,
 )
-from app.services.auth_service import AuthService
+from app.modules.auth.service import AuthService
 from fastapi import APIRouter, Cookie, Depends, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -184,3 +185,22 @@ async def logout(
 )
 async def get_me(current_user: CurrentUser):
     return current_user
+
+
+@router.post(
+    "/telegram-connect-link",
+    summary="Создание ссылки для подключения Telegram-аккаунта",
+    response_model=TelegramLinkResponse,
+)
+async def create_telegram_connect_link(
+    current_user: CurrentUser, service: AuthService = Depends(get_auth_service)
+):
+    return await service.create_connect_link(current_user.id)
+
+
+@router.delete("/telegram-disconnect", status_code=status.HTTP_204_NO_CONTENT)
+async def disconnect_telegram(
+    current_user: CurrentUser,
+    auth_service: AuthService = Depends(get_auth_service),
+) -> None:
+    await auth_service.disconnect_telegram(current_user.id)

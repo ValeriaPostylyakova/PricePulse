@@ -50,19 +50,13 @@ export default function LoginPage({}: LoginPageProps) {
 
             {isRegister ? <RegisterForm /> : <LoginForm />}
 
-            <div className="mt-5 border-t border-line pt-3">
-                <p className="text-sm leading-relaxed text-muted">
-                    Используйте тестовые данные. Настоящий аккаунт не создаётся, пароль не
-                    сохраняется.
-                </p>
-                <button
-                    type="button"
-                    onClick={() => setAuth(null, { email: 'alex@example.com', samples: true })}
-                    className="min-h-11 rounded-md text-left text-sm font-semibold text-violet-soft hover:text-white"
-                >
-                    Открыть демо с товарами <span aria-hidden="true">↗</span>
-                </button>
-            </div>
+            <button
+                type="button"
+                onClick={() => setAuth(null, { email: 'alex@example.com', samples: true })}
+                className="mt-1 min-h-11 rounded-md text-left text-sm font-semibold text-violet-soft hover:text-white"
+            >
+                Открыть демо с товарами <span aria-hidden="true">↗</span>
+            </button>
         </section>
     );
 }
