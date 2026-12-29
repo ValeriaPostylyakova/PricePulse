@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { useAuthStore } from '../features/auth';
+import { useAuthStore, useMe } from '../features/auth';
 import { AInsightsPage, DashboardPage, ProductListPage, SettingsPage } from '../pages';
 import {
     initial,
@@ -8,7 +8,6 @@ import {
     type Item,
     type Range,
     type TrackingRule,
-    type View,
 } from '../shared/constants';
 import { drop, reached } from '../shared/lib/hasPriceDrop';
 import { useCurrentView } from '../shared/lib/useCurrentView';
@@ -17,16 +16,10 @@ import { TrackProductModal } from '../widgets';
 import ItemModal from '../widgets/ItemModal';
 import { ROUTES } from './router/routes';
 
-const viewPaths: Record<View, string> = {
-    Dashboard: ROUTES.DASHBOARD,
-    'Price Alerts': ROUTES.ALERTS,
-    'AI Insights': ROUTES.INSIGHTS,
-    Collections: ROUTES.COLLECTIONS,
-    Settings: ROUTES.SETTINGS,
-};
 export type DemoSession = { email: string; samples: boolean };
 
 export default function App() {
+    useMe();
     const view = useCurrentView();
 
     if (!view) {
@@ -42,7 +35,7 @@ function Workspace() {
 
     const view = useCurrentView();
 
-    const [items, setItems] = useState<Item[]>(() => (session?.samples ? initial : []));
+    const [items, setItems] = useState<Item[]>(() => (session?.type === 'demo' ? initial : []));
     const [filter, setFilter] = useState<Filter>('All Items');
     const [range, setRange] = useState<Range>('1M');
     const [selection, setSelection] = useState(1);

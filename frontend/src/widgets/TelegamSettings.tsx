@@ -73,7 +73,7 @@ export function TelegramSettings({
                     <div className="mt-4 rounded-[11px] border border-[#4b3763] bg-[#21182e] p-3 text-sm">
                         <p>
                             Нажмите <code className="font-semibold text-violet-soft">/start</code> в
-                            демо-чате. Статус здесь обновится автоматически.
+                            чате. Статус здесь обновится автоматически.
                         </p>
                         <p className="mt-1 text-muted">
                             Ссылка действует ещё {Math.floor(seconds / 60)}:
@@ -98,7 +98,7 @@ export function TelegramSettings({
                                 className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-[#b997ff] bg-[linear-gradient(180deg,#a975ff,#8650e7)] px-3.5 text-sm font-bold text-[#160b27] shadow-[inset_0_1px_0_#f1e1ff70,0_2px_12px_#8548ed40] transition-colors hover:border-[#e0c7ff] hover:brightness-110"
                             >
                                 <Icon name="send" size={16} />
-                                Открыть демо-чат
+                                Открыть чат
                             </button>
                             <button
                                 type="button"

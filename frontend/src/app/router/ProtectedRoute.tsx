@@ -3,14 +3,17 @@ import { useAuthStore } from '../../features/auth';
 import { ROUTES } from './routes';
 
 export function ProtectedRoute() {
-    const session = useAuthStore((s) => s.session);
+    const accessToken = useAuthStore((s) => s.accessToken);
     const isInitializing = useAuthStore((s) => s.isInitializing);
+    const session = useAuthStore((s) => s.session);
+
+    const isAuthenticated = Boolean(accessToken || session?.type === 'demo');
 
     if (isInitializing) {
         return null;
     }
 
-    if (!session) {
+    if (!isAuthenticated) {
         return <Navigate to={ROUTES.LOGIN} replace />;
     }
 
@@ -18,14 +21,14 @@ export function ProtectedRoute() {
 }
 
 export function PublicOnlyRoute() {
-    const session = useAuthStore((s) => s.session);
+    const accessToken = useAuthStore((s) => s.accessToken);
     const isInitializing = useAuthStore((s) => s.isInitializing);
 
     if (isInitializing) {
         return null;
     }
 
-    if (session) {
+    if (accessToken) {
         return <Navigate to={ROUTES.DASHBOARD} replace />;
     }
 

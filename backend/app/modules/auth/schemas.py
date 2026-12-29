@@ -32,3 +32,9 @@ class TelegramLinkResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     url: str
     expires_in: int
+
+
+class TelegramStatusResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    is_linked: bool
+    chat_id: int | None

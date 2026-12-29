@@ -1,7 +1,7 @@
 export interface UserResponse {
     id: string;
     email: string;
-    telegram_chat_id: string;
+    telegram_chat_id: number;
 }
 
 export interface LoginDTO {

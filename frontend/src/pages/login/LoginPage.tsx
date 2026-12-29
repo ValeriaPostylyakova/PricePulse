@@ -6,6 +6,7 @@ export interface LoginPageProps {}
 export default function LoginPage({}: LoginPageProps) {
     const [isRegister, setIsRegister] = useState(false);
     const setAuth = useAuthStore((s) => s.setAuth);
+
     return (
         <section
             className="mx-auto w-full max-w-[440px] rounded-[17px] border border-line bg-panel p-5 shadow-[0_2px_9px_#0004] sm:p-8"
@@ -52,7 +53,7 @@ export default function LoginPage({}: LoginPageProps) {
 
             <button
                 type="button"
-                onClick={() => setAuth(null, { email: 'alex@example.com', samples: true })}
+                onClick={() => setAuth(null, { type: 'demo', email: 'alex@example.com' })}
                 className="mt-1 min-h-11 rounded-md text-left text-sm font-semibold text-violet-soft hover:text-white"
             >
                 Открыть демо с товарами <span aria-hidden="true">↗</span>

@@ -7,8 +7,6 @@ interface AuthInitializerProps {
 
 export function AuthInitializer({ children }: AuthInitializerProps) {
     const session = useAuthStore((s) => s.session);
-    const setAccessToken = useAuthStore((s) => s.setAccessToken);
-    const clearAuth = useAuthStore((s) => s.clearAuth);
     const finishInitializing = useAuthStore((s) => s.finishInitializing);
 
     const { mutate: refresh } = useRefresh();
@@ -19,13 +17,13 @@ export function AuthInitializer({ children }: AuthInitializerProps) {
         if (startedRef.current) return;
         startedRef.current = true;
 
-        if (!session || session.samples) {
+        if (!session) {
             finishInitializing();
             return;
         }
 
         refresh();
-    }, [session, setAccessToken, clearAuth, finishInitializing]);
+    }, [finishInitializing, refresh]);
 
     return <>{children}</>;
 }

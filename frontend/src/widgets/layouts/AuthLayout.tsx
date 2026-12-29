@@ -5,8 +5,14 @@ import { Icon, ProductArt } from '../../shared/ui';
 
 export default function AuthLayout() {
     const accessToken = useAuthStore((s) => s.accessToken);
+    const isInitializing = useAuthStore((s) => s.isInitializing);
+    const session = useAuthStore((s) => s.session);
 
-    if (accessToken) {
+    const isAuthenticated = Boolean(accessToken || session?.type === 'demo');
+
+    if (isInitializing) return 'Загрузка..';
+
+    if (isAuthenticated) {
         return <Navigate to={ROUTES.DASHBOARD} replace />;
     }
 

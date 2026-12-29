@@ -31,7 +31,7 @@ async def cmd_start_deep_link(
     raw_user_id = await redis.getdel(f"auth:user:tg:link:{token}")
     if not raw_user_id:
         await message.answer(
-            "Ссылка устарела или уже использована. Запроси новую на сайте."
+            "Ссылка устарела или уже использована. Запросите новую на сайте."
         )
         return
 
@@ -43,11 +43,10 @@ async def cmd_start_deep_link(
 
     if existing and existing.id != user_id:
         await message.answer(
-            "Этот Telegram уже привязан к другому аккаунту. Сначала отвяжи его там."
+            "Этот Telegram уже привязан к другому аккаунту. Сначала отвяжите его там."
         )
         return
 
     await auth_repository.update_telegram_chat_id(chat_id=chat_id, user_id=user_id)
-    await session.commit()
 
     await message.answer("Telegram успешно привязан! Сюда будут приходить уведомления.")

@@ -36,7 +36,7 @@ export default function SettingsPage({}: Props) {
                         onClick={onExit}
                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#38343e] bg-[#1e1c21] px-3.5 text-sm font-semibold hover:bg-[#28232e]"
                     >
-                        {session?.samples ? 'Выйти из демо' : 'Выйти из аккаунта'}
+                        {session?.type == 'demo' ? 'Выйти из демо' : 'Выйти из аккаунта'}
                     </button>
                 </section>
                 <TelegramSettings

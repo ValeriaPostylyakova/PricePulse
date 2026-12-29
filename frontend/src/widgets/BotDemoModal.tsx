@@ -1,3 +1,4 @@
+import { useAuthStore } from '../features/auth';
 import { Icon, Modal } from '../shared/ui';
 
 const primary =
@@ -16,8 +17,10 @@ export default function BotDemoModal({
     onClose: () => void;
     onStart: () => void;
 }) {
+    const session = useAuthStore((s) => s.session);
+
     return (
-        <Modal wide title="Telegram · демо-чат" onClose={onClose}>
+        <Modal wide title="Telegram · чат" onClose={onClose}>
             <div lang="ru" className="grid gap-4 px-4 py-5 sm:px-6">
                 <div className="flex items-center gap-3">
                     <span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#5e437c] bg-[#2c203b] text-violet-soft">
@@ -25,7 +28,7 @@ export default function BotDemoModal({
                     </span>
                     <div>
                         <p className="font-semibold">PricePulse Bot</p>
-                        <p className="text-sm text-muted">Имитация чата Telegram</p>
+                        <p className="text-sm text-muted">Подключение чата Telegram</p>
                     </div>
                 </div>
                 <p
@@ -47,7 +50,12 @@ export default function BotDemoModal({
                         {botComplete ? 'Вернуться в настройки' : 'Закрыть'}
                     </button>
                     {!botComplete && telegram === 'pending' && (
-                        <button type="button" className={primary} onClick={onStart}>
+                        <button
+                            disabled={session?.type === 'demo'}
+                            type="button"
+                            className={primary}
+                            onClick={onStart}
+                        >
                             <Icon name="send" size={16} />
                             /start
                         </button>

@@ -13,6 +13,7 @@ from app.modules.auth.dependencies import CurrentUser, get_auth_service
 from app.modules.auth.schemas import (
     RegisterRequest,
     TelegramLinkResponse,
+    TelegramStatusResponse,
     TokenResponse,
     UserResponse,
 )
@@ -188,7 +189,7 @@ async def get_me(current_user: CurrentUser):
 
 
 @router.post(
-    "/telegram-connect-link",
+    "/telegram/connect",
     summary="Создание ссылки для подключения Telegram-аккаунта",
     response_model=TelegramLinkResponse,
 )
@@ -198,7 +199,19 @@ async def create_telegram_connect_link(
     return await service.create_connect_link(current_user.id)
 
 
-@router.delete("/telegram-disconnect", status_code=status.HTTP_204_NO_CONTENT)
+@router.get("/telegram/status", response_model=TelegramStatusResponse)
+async def get_telegram_link_status(
+    current_user: CurrentUser,
+) -> TelegramStatusResponse:
+    is_linked = current_user.telegram_chat_id is not None
+
+    return TelegramStatusResponse(
+        is_linked=is_linked,
+        chat_id=current_user.telegram_chat_id,
+    )
+
+
+@router.delete("/telegram/disconnect", status_code=status.HTTP_204_NO_CONTENT)
 async def disconnect_telegram(
     current_user: CurrentUser,
     auth_service: AuthService = Depends(get_auth_service),
