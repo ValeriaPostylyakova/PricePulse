@@ -5,7 +5,7 @@ import { useAuthStore } from '../model/authStore';
 import { authApi } from './authApi';
 
 export const AUTH_KEYS = {
-    me: ['me'] as const,
+    me: ['auth/me'] as const,
 };
 
 export function useMe() {

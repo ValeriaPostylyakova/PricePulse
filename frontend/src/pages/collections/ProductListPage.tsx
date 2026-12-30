@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { ROUTES } from '../../app/router/routes';
+import { useAuthStore } from '../../features/auth';
 import { filters } from '../../shared/constants';
 import { money } from '../../shared/lib/formatСurrency';
 import { drop } from '../../shared/lib/hasPriceDrop';
@@ -58,6 +59,7 @@ export default function ProductListPage(props: Props) {
     } = props;
 
     const navigate = useNavigate();
+    const session = useAuthStore((s) => s.session);
 
     return (
         <>
@@ -105,13 +107,15 @@ export default function ProductListPage(props: Props) {
                         <Icon name="plus" size={17} />
                         Добавить товар
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => navigate(ROUTES.SETTINGS)}
-                        className="mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white"
-                    >
-                        Настроить уведомления
-                    </button>
+                    {session?.type === 'user' && !session?.telegramChatId && (
+                        <button
+                            type="button"
+                            onClick={() => navigate(ROUTES.SETTINGS)}
+                            className="mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white"
+                        >
+                            Настроить уведомления
+                        </button>
+                    )}
                 </section>
             )}
 

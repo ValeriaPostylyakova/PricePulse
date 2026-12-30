@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { ROUTES } from '../../app/router/routes';
+import { useAuthStore } from '../../features/auth';
 import type { Item, Range } from '../../shared/constants';
 import { money } from '../../shared/lib/formatСurrency';
 import { Icon } from '../../shared/ui';
@@ -39,7 +40,7 @@ export default function DashboardPage({
     onAddProduct,
 }: Props) {
     const navigate = useNavigate();
-
+    const session = useAuthStore((s) => s.session);
     const stats: Stat[] = [
         {
             label: 'Активные отслеживания',
@@ -125,13 +126,15 @@ export default function DashboardPage({
                         <Icon name="plus" size={17} />
                         Добавить товар
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => navigate(ROUTES.SETTINGS)}
-                        className="mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white"
-                    >
-                        Настроить уведомления
-                    </button>
+                    {session?.type === 'user' && !session?.telegramChatId && (
+                        <button
+                            type="button"
+                            onClick={() => navigate(ROUTES.SETTINGS)}
+                            className="mt-2 min-h-11 rounded-md text-sm font-semibold text-violet-soft hover:text-white"
+                        >
+                            Настроить уведомления
+                        </button>
+                    )}
                 </section>
             )}
         </>
